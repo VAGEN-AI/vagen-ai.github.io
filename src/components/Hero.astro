@@ -1,334 +1,58 @@
 ---
-// Hero.astro - Displays the main hero section with title, description and CTA
+const authors: [string, string?, boolean?][] = [
+  ['Kangrui Wang', 'https://jameskrw.github.io/', true], ['Pingyue Zhang', , true], ['Zihan Wang', 'https://zihanwang314.github.io/', true],
+  ['Yaning Gao', , true], ['Linjie Li', 'https://scholar.google.com/citations?user=WR875gYAAAAJ&hl=en', true],
+  ['Qineng Wang', 'https://qinengwang-aiden.github.io/'], ['Hanyang Chen'], ['Chi Wan'], ['Yiping Lu', 'https://2prime.github.io/'],
+  ['Zhengyuan Yang', 'https://zyang-ur.github.io/'], ['Lijuan Wang', 'https://www.microsoft.com/en-us/research/people/lijuanw/'],
+  ['Ranjay Krishna', 'https://ranjaykrishna.com/'], ['Jiajun Wu', 'https://jiajunwu.com/'], ['Li Fei-Fei', 'https://profiles.stanford.edu/fei-fei-li'],
+  ['Yejin Choi', 'https://homes.cs.washington.edu/~yejin/'], ['Manling Li', 'https://manlingli.com/'],
+];
 ---
-<section id="hero" class="content-section hero-section">
-  <div class="title-wrapper">
-    <img src="logo/vagen.png" alt="VAGEN logo" class="title-icon" />
-    <h1 class="main-title" id="animated-title">VAGEN</h1>
-  </div>
-  <p class="subtitle" id="animated-subtitle">Reinforcing World Model Reasoning for Multi-Turn VLM Agents</p>
-  
-  <div class="news-banner">
-    <span class="news-text">NeurIPS 2025</span>
-  </div>
-  
-  <a href="https://github.com/mll-lab-nu/VAGEN" class="cta-button">
-    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" class="button-icon" aria-hidden="true">
-      <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z"></path>
-    </svg>
-    <span class="button-text">Get Started</span>
-    <div class="repo-stats">
-      <div class="stat-item">
-        <svg aria-hidden="true" height="16" viewBox="0 0 16 16" width="16" fill="currentColor">
-          <path d="M8 .25a.75.75 0 0 1 .673.418l1.882 3.815 4.21.612a.75.75 0 0 1 .416 1.279l-3.046 2.97.719 4.192a.75.75 0 0 1-1.088.791L8 12.347l-3.766 1.98a.75.75 0 0 1-1.088-.79l.72-4.194L.818 6.374a.75.75 0 0 1 .416-1.28l4.21-.611L7.327.668A.75.75 0 0 1 8 .25z"></path>
-        </svg>
-        <span id="hero-stars-count">--</span>
-      </div>
-      <div class="stat-item">
-        <svg aria-hidden="true" height="16" viewBox="0 0 16 16" width="16" fill="currentColor">
-          <path fill-rule="evenodd" d="M5 3.25a.75.75 0 11-1.5 0 .75.75 0 011.5 0zm0 2.122a2.25 2.25 0 10-1.5 0v.878A2.25 2.25 0 005.75 8.5h1.5v2.128a2.251 2.251 0 101.5 0V8.5h1.5a2.25 2.25 0 002.25-2.25v-.878a2.25 2.25 0 10-1.5 0v.878a.75.75 0 01-.75.75h-4.5A.75.75 0 015 6.25v-.878zm3.75 7.378a.75.75 0 11-1.5 0 .75.75 0 011.5 0zm3-8.75a.75.75 0 100-1.5.75.75 0 000 1.5z"></path>
-        </svg>
-        <span id="hero-forks-count">--</span>
-      </div>
-    </div>
-  </a>
-  
-  <div class="resources-section">
-    <div class="resources-buttons">
-      <a href="https://arxiv.org/abs/2510.16907" class="resource-button">
-        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" class="resource-icon" aria-hidden="true">
-          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6z"></path>
-          <polyline points="14 2 14 8 20 8"></polyline>
-          <line x1="16" y1="13" x2="8" y2="13"></line>
-          <line x1="16" y1="17" x2="8" y2="17"></line>
-          <polyline points="10 9 9 9 8 9"></polyline>
-        </svg>
-        <span>Paper</span>
-      </a>
-      <a href="https://vagen.readthedocs.io/en/latest" class="resource-button">
-        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" class="resource-icon" aria-hidden="true">
-          <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
-        </svg>
-        <span>Documentation</span>
-      </a>
-      <a href="https://mll-lab.notion.site/vagen" class="resource-button">
-        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" class="resource-icon" aria-hidden="true">
-          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6z"></path>
-          <polyline points="14 2 14 8 20 8"></polyline>
-          <line x1="16" y1="13" x2="8" y2="13"></line>
-          <line x1="16" y1="17" x2="8" y2="17"></line>
-          <polyline points="10 9 9 9 8 9"></polyline>
-        </svg>
-        <span>Blog (March)</span>
-      </a>
-      <a href="http://cute-lodge-f4c.notion.site/Reinforcing-World-Model-Reasoning-in-Vision-Language-Agents-292de13afb6e8039bb8ec9d3b7101416" class="resource-button">
-        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" class="resource-icon" aria-hidden="true">
-          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6z"></path>
-          <polyline points="14 2 14 8 20 8"></polyline>
-          <line x1="16" y1="13" x2="8" y2="13"></line>
-          <line x1="16" y1="17" x2="8" y2="17"></line>
-          <polyline points="10 9 9 9 8 9"></polyline>
-        </svg>
-        <span>Blog (Oct)</span>
-      </a>
-      <a href="https://github.com/mll-lab-nu/VAGEN" class="resource-button">
-        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" class="resource-icon" aria-hidden="true">
-          <path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"></path>
-        </svg>
-        <span>Code</span>
-      </a>
-      <a href="https://api.wandb.ai/links/vagen-V/nlb40e7l" class="resource-button">
-        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" class="resource-icon" aria-hidden="true">
-          <path d="M21 3v18M3 9h18M3 15h18M3 21h18"></path>
-          <path d="M3 3h18"></path>
-          <path d="M9 21V9"></path>
-          <path d="M15 21V9"></path>
-        </svg>
-        <span>Experiment Log</span>
-      </a>
-      <a href="https://www.mittrchina.com/news/detail/15395" class="resource-button" title="VAGEN featured by MIT Technology Review">
-        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" class="resource-icon" aria-hidden="true">
-          <path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2"></path>
-          <path d="M18 14h-8"></path>
-          <path d="M15 18h-5"></path>
-          <path d="M10 6h8v4h-8V6z"></path>
-        </svg>
-        <span>MIT Tech Review</span>
-      </a>
-      <a href="https://ai.stanford.edu/blog/vagen/" class="resource-button" title="VAGEN featured on the Stanford AI blog">
-        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" class="resource-icon" aria-hidden="true">
-          <path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2"></path>
-          <path d="M18 14h-8"></path>
-          <path d="M15 18h-5"></path>
-          <path d="M10 6h8v4h-8V6z"></path>
-        </svg>
-        <span>Stanford AI Blog</span>
-      </a>
-    </div>
-  </div>
-
-  <div class="authors-section">
-    <div class="authors-list">
-        <p>
-          <a href="https://jameskrw.github.io/">Kangrui Wang</a><sup class="affiliation-marker">*</sup>,
-          <a href="">Pingyue Zhang</a><sup class="affiliation-marker">*</sup>,
-          <a href="https://zihanwang314.github.io/">Zihan Wang</a><sup class="affiliation-marker">*</sup>,
-          <a href="">Yaning Gao</a><sup class="affiliation-marker">*</sup>,
-          <a href="https://scholar.google.com/citations?user=WR875gYAAAAJ&hl=en">Linjie Li</a><sup class="affiliation-marker">*</sup>
-        </p>
-        <p>
-          <a href="https://qinengwang-aiden.github.io/">Qineng Wang</a>,
-          <a href="">Hanyang Chen</a>,
-          <a href="">Chi Wan</a>,
-          <a href="https://2prime.github.io/">Yiping Lu</a>,
-          <a href="https://zyang-ur.github.io/">Zhengyuan Yang</a>
-        </p>
-        <p>
-          <a href="https://www.microsoft.com/en-us/research/people/lijuanw/">Lijuan Wang</a>,
-          <a href="https://ranjaykrishna.com/">Ranjay Krishna</a>,
-          <a href="https://jiajunwu.com/">Jiajun Wu</a>,
-          <a href="https://profiles.stanford.edu/fei-fei-li">Li Fei-Fei</a>,
-          <a href="https://homes.cs.washington.edu/~yejin/">Yejin Choi</a>,
-          <a href="https://manlingli.com/">Manling Li</a>
-        </p>
-        <p class="equal-contribution">
-          <sup class="affiliation-marker">*</sup> Equal Contribution
-        </p>
-    </div>
-  </div>
-
-  <div class="diagram-placeholder">
-    <video autoplay muted loop playsinline preload="metadata" poster="videos/VAGEN-3-poster.jpg" aria-label="VAGEN framework walkthrough: reinforcement learning with world model reasoning for multi-turn VLM agents" style="width:100%;max-width:900px;border-radius:12px;box-shadow:0 4px 16px rgba(34,197,94,0.12);">
-      <source src="videos/VAGEN-3.mp4" type="video/mp4" />
-      Your browser does not support the video tag.
-    </video>
-  </div>
-
-  <!-- Animated Case Studies Section -->
-  <div class="animated-case-studies">
-    <h3 style="text-align: center; margin: 3rem 0 2rem 0; font-size: 1.5rem; color: #333; font-weight: 600;">Animated Case Studies</h3>
-    <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:2rem;justify-items:center;align-items:flex-start;max-width:1200px;margin:0 auto;">
-      <div style="display:flex;flex-direction:column;align-items:center;gap:1rem;">
-        <img src="figures/frozenlake_case1.gif" alt="VLM agent trained with VAGEN RL solving FrozenLake, case 1" loading="lazy" style="width:100%;max-width:200px;border-radius:10px;box-shadow:0 2px 8px rgba(34,197,94,0.10);" />
-        <img src="figures/frozenlake_case2.gif" alt="VLM agent trained with VAGEN RL solving FrozenLake, case 2" loading="lazy" style="width:100%;max-width:200px;border-radius:10px;box-shadow:0 2px 8px rgba(34,197,94,0.10);" />
-        <div style="font-size:0.98rem;color:#3a3a3a;text-align:center;">FrozenLake</div>
-      </div>
-      <div style="display:flex;flex-direction:column;align-items:center;gap:1rem;">
-        <img src="figures/navigation_case1.gif" alt="VAGEN VLM agent navigating a 3D indoor environment with world model reasoning, case 1" loading="lazy" style="width:100%;max-width:200px;border-radius:10px;box-shadow:0 2px 8px rgba(34,197,94,0.10);" />
-        <img src="figures/navigation_case2.gif" alt="VAGEN VLM agent navigating a 3D indoor environment with world model reasoning, case 2" loading="lazy" style="width:100%;max-width:200px;border-radius:10px;box-shadow:0 2px 8px rgba(34,197,94,0.10);" />
-        <div style="font-size:0.98rem;color:#3a3a3a;text-align:center;">Navigation</div>
-      </div>
-      <div style="display:flex;flex-direction:column;align-items:center;gap:1rem;">
-        <img src="figures/sokoban_case1.gif" alt="VAGEN multi-turn VLM agent solving Sokoban with visual state reasoning, case 1" loading="lazy" style="width:100%;max-width:200px;border-radius:10px;box-shadow:0 2px 8px rgba(34,197,94,0.10);" />
-        <img src="figures/sokoban_case2.gif" alt="VAGEN multi-turn VLM agent solving Sokoban with visual state reasoning, case 2" loading="lazy" style="width:100%;max-width:200px;border-radius:10px;box-shadow:0 2px 8px rgba(34,197,94,0.10);" />
-        <div style="font-size:0.98rem;color:#3a3a3a;text-align:center;">Sokoban</div>
-      </div>
-      <div style="display:flex;flex-direction:column;align-items:center;gap:1rem;">
-        <img src="figures/maniskill_case1.gif" alt="VAGEN VLM agent controlling a robot arm in ManiSkill manipulation, case 1" loading="lazy" style="width:100%;max-width:200px;border-radius:10px;box-shadow:0 2px 8px rgba(34,197,94,0.10);" />
-        <img src="figures/maniskill_case2.gif" alt="VAGEN VLM agent controlling a robot arm in ManiSkill manipulation, case 2" loading="lazy" style="width:100%;max-width:200px;border-radius:10px;box-shadow:0 2px 8px rgba(34,197,94,0.10);" />
-        <div style="font-size:0.98rem;color:#3a3a3a;text-align:center;">ManiSkill</div>
-      </div>
-      <div style="display:flex;flex-direction:column;align-items:center;gap:1rem;">
-        <img src="figures/SVG_generate.gif" alt="SVG code generated by the VAGEN-trained VLM agent to reconstruct a target image" loading="lazy" style="width:100%;max-width:200px;border-radius:10px;box-shadow:0 2px 8px rgba(34,197,94,0.10);" />
-        <img src="figures/SVG_target.gif" alt="Target SVG image for the VAGEN SVG reconstruction task" loading="lazy" style="width:100%;max-width:200px;border-radius:10px;box-shadow:0 2px 8px rgba(34,197,94,0.10);" />
-        <div style="font-size:0.98rem;color:#3a3a3a;text-align:center;">SVG</div>
-      </div>
-    </div>
-    <div style="max-width:900px;margin:1.5rem auto 0 auto;font-size:0.98rem;color:#666;text-align:center;">
-      <span style="font-size:1.1em;vertical-align:super;">*</span> For SVG: <b>Top</b> is the model's generated SVG, <b>Bottom</b> is the target SVG.
-    </div>
-  </div>
-</section> 
-
-<script>
-  // Format numbers to show 'k' for thousands
-  function formatNumber(num: number) {
-    return num > 999 ? (num / 1000).toFixed(1) + 'k' : num;
-  }
-
-  // Fetch GitHub stats directly
-  async function fetchGitHubStats() {
-    try {
-      // Try to use default numbers immediately
-      const starsElement = document.getElementById('hero-stars-count');
-      const forksElement = document.getElementById('hero-forks-count');
-      
-      // Fetch latest stats from GitHub
-      const response = await fetch('https://api.github.com/repos/mll-lab-nu/VAGEN');
-      const data = await response.json();
-      
-      const stars = data.stargazers_count;
-      const forks = data.forks_count;
-      
-      // Update stars count if available
-      if (starsElement && stars !== undefined) {
-        const formattedStars = formatNumber(stars);
-        starsElement.textContent = String(formattedStars);
-      }
-      
-      // Update forks count if available
-      if (forksElement && forks !== undefined) {
-        const formattedForks = formatNumber(forks);
-        forksElement.textContent = String(formattedForks);
-      }
-    } catch (error) {
-      console.error('Error fetching GitHub stats:', error);
-      // Keep default values on error
-    }
-  }
-
-  // Run when page is loaded
-  document.addEventListener('DOMContentLoaded', fetchGitHubStats);
-
-  // SVG GIF 同步功能
-  function syncSVGGifs() {
-    const svgGenerate = document.querySelector('img[src="figures/SVG_generate.gif"]') as HTMLImageElement;
-    const svgTarget = document.querySelector('img[src="figures/SVG_target.gif"]') as HTMLImageElement;
-    
-    if (svgGenerate && svgTarget) {
-      console.log('SVG GIFs found, attempting to sync...');
-      
-      // 简单的同步方法：当页面加载完成后，确保两个 GIF 都正确加载
-      svgGenerate.addEventListener('load', () => {
-        console.log('SVG Generate loaded');
-      });
-      
-      svgTarget.addEventListener('load', () => {
-        console.log('SVG Target loaded');
-      });
-      
-      svgGenerate.addEventListener('error', () => {
-        console.error('Failed to load SVG Generate GIF');
-      });
-      
-      svgTarget.addEventListener('error', () => {
-        console.error('Failed to load SVG Target GIF');
-      });
-    } else {
-      console.log('SVG GIFs not found');
-    }
-  }
-
-  // 页面加载完成后初始化 SVG 同步
-  document.addEventListener('DOMContentLoaded', syncSVGGifs);
-</script> 
-
+<section class="hero" id="top">
+  <div class="wall" aria-hidden="true"><div>
+    {[0, 1, 2, 3, 4].map((c) => <div>{[0, 1, 2, 3].map((r) => <img src={`wall/${c * 4 + r}.webp`} alt="" width="236" height="236" />)}</div>)}
+  </div></div>
+  <div class="wrap"><div class="copy">
+    <h1>VAGEN</h1>
+    <p class="tagline">Reinforcing World Model Reasoning for Multi-Turn VLM Agents</p>
+    <p class="pitch">Train a vision-language agent to say what it sees and what comes next, and reward it for being right. A 3B model goes from 0.21 to 0.82 across five visual tasks, ahead of GPT-5 at 0.75.</p>
+    <p class="links">
+      <a class="btn main" href="https://arxiv.org/abs/2510.16907">Read the paper</a>
+      <a class="btn" href="https://github.com/mll-lab-nu/VAGEN">Code</a>
+      <a class="btn" href="https://vagen.readthedocs.io/en/latest">Documentation</a>
+      <a class="btn" href="https://ai.stanford.edu/blog/vagen/">Stanford AI Blog</a>
+    </p>
+    <p class="authors">
+      {authors.map(([n, u, eq], i) => <Fragment><span class="a">{u ? <a href={u}>{n}</a> : n}{eq && <sup>*</sup>}{i < authors.length - 1 && ','}</span>{' '}</Fragment>)}
+    </p>
+    <p class="eq"><sup>*</sup> Equal contribution</p>
+    <p class="venue">NeurIPS 2025</p>
+  </div></div>
+</section>
 <style>
-  .cta-button {
-    display: inline-flex;
-    align-items: center;
-    gap: 12px;
-    padding: 12px 24px;
-    background: linear-gradient(45deg, #22c55e, #16a34a);
-    border: none;
-    border-radius: 50px;
-    color: white;
-    font-size: 18px;
-    font-weight: 600;
-    text-decoration: none;
-    transition: all 0.3s ease;
-    box-shadow: 0 4px 15px rgba(34, 197, 94, 0.2);
+  .hero { position: relative; overflow: hidden; background: linear-gradient(var(--grid) 1px, transparent 1px) 0 -1px/28px 28px, linear-gradient(90deg, var(--grid) 1px, transparent 1px) -1px 0/28px 28px, var(--paper); }
+  .hero > .wrap { position: relative; padding-block: clamp(52px, 7vw, 96px) clamp(48px, 6vw, 80px); }
+  .copy { max-width: 590px; }
+  h1 { font-size: clamp(3.6rem, 8vw, 6.6rem); font-weight: 800; line-height: .9; letter-spacing: -.055em; margin-left: -.03em; }
+  .tagline { font-family: var(--display); font-size: clamp(1.25rem, 2.1vw, 1.7rem); font-weight: 700; line-height: 1.2; letter-spacing: -.025em; color: var(--green); margin-top: 24px; text-wrap: balance; }
+  .pitch { margin-top: 14px; max-width: 54ch; color: var(--slate); font-size: 1.08rem; }
+  .links { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 26px; }
+  .authors { margin-top: 30px; font-size: .95rem; line-height: 1.65; font-weight: 520; }
+  .authors a { color: var(--ink); }
+  .a { white-space: nowrap; }
+  sup { font-size: .75em; line-height: 0; margin-left: 1px; }
+  .eq { font-size: .84rem; color: var(--slate); margin-top: 6px; }
+  .venue { margin-top: 10px; font-weight: 620; font-size: .95rem; }
+  .wall { position: absolute; inset: 0 0 0 38%; mask-image: linear-gradient(90deg, transparent 2%, #0000001a 24%, #000 50%); }
+  .wall > div { position: absolute; left: 54%; top: 50%; transform: translate(-50%, -50%) rotate(-9deg); display: flex; gap: 16px; }
+  .wall > div > div { display: grid; gap: 16px; align-content: start; }
+  .wall > div > div:nth-child(2n) { margin-top: -90px; }
+  .wall img { width: 236px; height: 236px; border-radius: 14px; max-width: none; }
+  @media (max-width: 900px) {
+    .wall { position: relative; inset: auto; height: 210px; mask-image: linear-gradient(#000 60%, transparent); }
+    .wall > div { left: 50%; } .wall img { width: 140px; height: 140px; border-radius: 10px; }
+    .wall > div, .wall > div > div { gap: 10px; } .wall > div > div:nth-child(2n) { margin-top: -50px; }
+    .hero > .wrap { padding-top: 20px; } .copy { max-width: none; }
   }
-
-  .cta-button:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 6px 20px rgba(34, 197, 94, 0.3);
-    text-decoration: none;
-    background: linear-gradient(45deg, #16a34a, #15803d);
-  }
-
-  .button-icon {
-    width: 24px;
-    height: 24px;
-    fill: currentColor;
-  }
-
-  .button-text {
-    margin-right: 12px;
-  }
-
-  .repo-stats {
-    display: flex;
-    gap: 16px;
-    padding-left: 16px;
-    border-left: 1px solid rgba(255, 255, 255, 0.3);
-  }
-
-  .stat-item {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    color: white;
-    font-size: 16px;
-  }
-
-  .stat-item svg {
-    fill: currentColor;
-  }
-
-  .vagen-announcement {
-    color: #2a2f6c;
-    font-size: 0.9em;
-    text-decoration: none;
-    transition: color 0.3s ease;
-  }
-
-  .vagen-announcement:hover {
-    color: #4b4f8f;
-    text-decoration: none;
-  }
-
-  .subtitle {
-    font-size: 2.75rem;
-    font-weight: 700;
-    color: #064e3b;
-    margin-bottom: 1rem;
-  }
-
-  .description {
-    font-size: 1.5rem;
-    color: var(--accent-color);
-    margin-bottom: 2rem;
-    line-height: 1.6;
-  }
-</style> 
+  @media (max-width: 620px) { .btn { padding: 10px 16px; } }
+</style>

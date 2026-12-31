@@ -1,0 +1,58 @@
+---
+// Token-level and bi-level GAE, redrawn from the paper's figure.
+const W = 54, G = 6, gap = 30, Y = 118;
+let x = 26;
+const turns = ['0', '1', 'n'].map((n, k) => {
+  const obs = [0, 1].map(() => { const r = x; x += W + G; return r; });
+  const act = ['0', '1', `J${n}`].map((j) => { const r = { x, n, j }; x += W + G; return r; });
+  x += gap + (k === 1 ? 26 : 0);
+  return { n, obs, act };
+});
+const width = x - gap + 20;
+const mid = (a: { x: number }) => a.x + W / 2;
+const ends = turns.map((t) => t.act[2]);
+const arc = (from: number, to: number, y: number, d: number) => `M${from} ${y}C${from - 6} ${y + d} ${to + 6} ${y + d} ${to} ${y}`;
+const panels = [
+  { title: 'Token-level GAE', note: 'One discount for every step, and one reward at the end.', bi: false },
+  { title: 'Bi-Level GAE', note: 'Each turn gets its own reward. One discount links turns, another links tokens within a turn.', bi: true },
+];
+---
+{panels.map((p, q) => (
+  <div class="card">
+    <h3>{p.title}</h3><p class="sm">{p.note}</p>
+    <div class="fit" tabindex="0" role="group" aria-label={`${p.title} diagram`}>
+      <svg viewBox={p.bi ? `0 0 ${width} 230` : `0 50 ${width} 180`} role="img" aria-label={p.bi ? 'Advantage flows back between the last tokens of each turn with the turn discount, then within each turn with the token discount.' : 'Advantage flows back from the last token through all earlier action tokens with a single token discount.'}>
+        <defs>
+          <marker id={`t${q}`} viewBox="0 0 8 8" refX="6" refY="4" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L8 4L0 8z" fill="#b07508"/></marker>
+          <marker id={`g${q}`} viewBox="0 0 8 8" refX="6" refY="4" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L8 4L0 8z" fill="#14752a"/></marker>
+        </defs>
+        {turns.map((t, k) => (
+          <g>
+            {t.obs.map((o) => <rect class="ob" x={o} y={Y} width={W} height={W} rx="8" />)}
+            {t.act.map((a) => <g><rect class="ac" x={a.x} y={Y} width={W} height={W} rx="8" /><text x={mid(a)} y={Y + 33}>A<tspan class="ix" dy="5">{a.n},{a.j}</tspan></text></g>)}
+            {[1, 2].map((i) => <path class="tk" d={arc(mid(t.act[i]) - 5, mid(t.act[i - 1]) + 5, Y + W + 4, 26)} marker-end={`url(#t${q})`} />)}
+            {!p.bi && k > 0 && <path class:list={['tk', k === 2 && 'dash']} d={arc(mid(t.act[0]) - 5, mid(ends[k - 1]) + 5, Y + W + 4, 44)} marker-end={`url(#t${q})`} />}
+            {(p.bi || k === 2) && <g><rect class="rw" x={mid(ends[k]) - 24} y="58" width="48" height="34" rx="8" /><text x={mid(ends[k])} y="80">{p.bi ? 'r' : 'Σ r'}<tspan class="ix" dy="5">{p.bi ? t.n : 'i'}</tspan></text><path class="dn" d={`M${mid(ends[k])} 94V113`} marker-end={`url(#g${q})`} /></g>}
+            {p.bi && k > 0 && <path class:list={['tn', k === 2 && 'dash']} d={`M${mid(ends[k]) - 14} 56C${mid(ends[k]) - 70} 16 ${mid(ends[k - 1]) + 70} 16 ${mid(ends[k - 1]) + 14} 56`} marker-end={`url(#g${q})`} />}
+            {p.bi && k > 0 && <text class="tnl" x={(mid(ends[k]) + mid(ends[k - 1])) / 2} y="16">γ<tspan class="ix" dy="4">turn</tspan></text>}
+            {(p.bi || k !== 2) && <text class="tkl" x={mid(t.act[1])} y="220">γ<tspan class="ix" dy="4">token</tspan></text>}
+            {k === 1 && <text class="el" x={ends[1].x + W + 31} y={Y + 32}>…</text>}
+          </g>
+        ))}
+      </svg>
+    </div>
+  </div>
+))}
+<ul class="lg"><li><i class="ob"></i>Observation token</li><li><i class="ac"></i>Action token</li><li><i class="rw"></i>Reward</li></ul>
+<style>
+  .sm { color: var(--slate); font-size: .95rem; margin: 4px 0 14px; }
+  .fit { overflow-x: auto; } svg { display: block; width: 100%; min-width: 680px; height: auto; }
+  .ob { fill: var(--panel); stroke: var(--line-2); background: var(--panel); border-color: var(--line-2); }
+  .ac { fill: var(--amber-soft); stroke: var(--amber-mid); background: var(--amber-soft); border-color: var(--amber-mid); }
+  .rw { fill: var(--green-soft); stroke: var(--green-mid); background: var(--green-soft); border-color: var(--green-mid); }
+  text { font: 560 17px Inter, sans-serif; text-anchor: middle; fill: var(--ink); } .ix { font-size: 12px; }
+  .tk, .tn, .dn { fill: none; stroke: #b07508; stroke-width: 1.8; } .tn, .dn { stroke: #14752a; } .dash { stroke-dasharray: 6 5; }
+  .tkl { fill: var(--amber); font-size: 14px; } .tnl { fill: var(--green); font-size: 14px; }
+  .lg { display: flex; flex-wrap: wrap; gap: 6px 22px; list-style: none; font-size: .88rem; margin-top: 14px; }
+  .lg li { display: flex; gap: 8px; align-items: center; } .lg i { width: 15px; height: 15px; border-radius: 4px; border-width: 1px; border-style: solid; }
+</style>

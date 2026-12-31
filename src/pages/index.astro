@@ -1,126 +1,265 @@
 ---
+import 'katex/dist/katex.min.css';
 import Layout from '../layouts/Layout.astro';
 import Hero from '../components/Hero.astro';
-import Algorithm from '../components/Algorithm.astro';
-// import ChartsSection from '../components/ChartsSection.astro';
-import FindingsSection from '../components/FindingsSection.astro';
-// import TrajectoryViewer from '../components/TrajectoryViewer.astro';
-import AuthorsCitation from '../components/AuthorsCitation.astro';
-import Cases from '../components/Cases.astro';
-
-// Import component-specific styles
-import '../styles/section.css';
-import '../styles/hero.css';
-import '../styles/authors.css';
-import '../styles/resources.css';
-import '../styles/trajectoryViewer.css';
+import Replay from '../components/Replay.astro';
+import Results from '../components/Results.astro';
+import GaeDiagram from '../components/GaeDiagram.astro';
+import Clip from '../components/Clip.astro';
+import Tex from '../components/Tex.astro';
+import maskedGae from '../data/masked_gae.py?raw';
+import biLevelGae from '../data/bi_level_gae.py?raw';
 
 const pageTitle = "VAGEN: Reinforcing World Model Reasoning for Multi-Turn VLM Agents | World Model + RL";
+
+const toc = [['#demo', 'Replays'], ['#overview', 'What is VAGEN'], ['#tasks', 'Tasks'], ['#method', 'Method'], ['#results', 'Results'], ['#findings', 'Findings'], ['#resources', 'Resources'], ['#cite', 'Cite']];
+
+const tasks = [
+  { name: 'Sokoban', a: 'sokoban_case1', b: 'sokoban_case2', alt: 'VAGEN multi-turn VLM agent solving Sokoban with visual state reasoning' },
+  { name: 'FrozenLake', a: 'frozenlake_case1', b: 'frozenlake_case2', alt: 'VLM agent trained with VAGEN RL solving FrozenLake' },
+  { name: 'Navigation', a: 'navigation_case1', b: 'navigation_case2', alt: 'VAGEN VLM agent navigating a 3D indoor environment with world model reasoning' },
+  { name: 'PrimitiveSkill', a: 'maniskill_case1', b: 'maniskill_case2', alt: 'VAGEN VLM agent controlling a robot arm in ManiSkill manipulation' },
+  { name: 'SVG', a: 'SVG_generate', b: 'SVG_target', alt: '' },
+];
+
+const strategies = [
+  { name: 'NoThink', what: 'Only an executable action', fmt: '<answer>...</answer>', learn: 'z_t = \\emptyset', score: '0.28' },
+  { name: 'FreeThink', what: 'Any natural language reasoning, with no set structure', fmt: '<think>...</think><answer>...</answer>', learn: 'z_t \\neq \\emptyset', score: '0.67' },
+  { name: 'StateEstimation', what: 'Describes the current state', fmt: '<think><observation>...</observation>...</think><answer>...</answer>', learn: '\\hat{s}_t \\rightarrow s_t', score: '0.56' },
+  { name: 'TransitionModeling', what: 'Predicts the next state', fmt: '<think>...<prediction>...</prediction></think><answer>...</answer>', learn: '\\hat{s}_{t+1} \\rightarrow s_{t+1}', score: '0.68' },
+  { name: 'WorldModeling', what: 'Does both', fmt: '<think><observation>...</observation>...<prediction>...</prediction></think><answer>...</answer>', learn: '\\hat{s}_t \\rightarrow s_t,\\ \\hat{s}_{t+1} \\rightarrow s_{t+1}', score: '0.76' },
+];
+
+const related = [['ViewAgent', 'https://viewagent.github.io/'], ['RAGEN', 'https://ragen-ai.github.io/'], ['MindCube', 'https://mind-cube.github.io/'], ['ENACT', 'https://enact-embodied-cognition.github.io/'], ['Embodied Agent Interface', 'https://embodied-agent-interface.github.io/'], ['T*', 'https://longvideohaystack.github.io/'], ['ADAPTVIS', 'https://github.com/shiqichen17/AdaptVis'], ['VLM Merging', 'https://github.com/shiqichen17/VLM_Merging'], ['Chain of Experts', 'https://github.com/ZihanWang314/coe'], ['Self-Play Agent', 'https://github.com/shiqichen17/SPA']];
+
+const bib = `@inproceedings{wang2025vagen,
+  title={VAGEN: Reinforcing World Model Reasoning for Multi-Turn VLM Agents},
+  author={Kangrui Wang and Pingyue Zhang and Zihan Wang and Yaning Gao and Linjie Li and Qineng Wang and Hanyang Chen and Chi Wan and Yiping Lu and Zhengyuan Yang and Lijuan Wang and Ranjay Krishna and Jiajun Wu and Li Fei-Fei and Yejin Choi and Manling Li},
+  booktitle={The Thirty-ninth Annual Conference on Neural Information Processing Systems},
+  year={2025},
+  url={https://vagen-ai.github.io/}
+}`;
 ---
 <Layout title={pageTitle}>
   <Hero />
-  <section id="overview" class="content-section">
-    <div class="section-container">
-      <h2 class="section-title">What is VAGEN? World Models + Reinforcement Learning for VLM Agents</h2>
-      <div class="overview-text" style="max-width:900px;margin:0 auto;font-size:1.15rem;line-height:1.8;color:#333;">
-        <p style="margin-bottom:1.25rem;">
-          <strong>VAGEN</strong> is a <strong>reinforcement learning (RL) framework that trains multi-turn VLM agents</strong> (vision-language model agents) to build an <strong>internal world model</strong> through explicit visual state reasoning. Instead of rewarding only task success, VAGEN reinforces the agent's world model reasoning itself: at every turn, the agent estimates the current visual state (<em>StateEstimation</em>, "what is the current state?") and predicts the next state (<em>TransitionModeling</em>, "what comes next?") inside its chain of thought.
-        </p>
-        <p style="margin-bottom:1.25rem;">
-          Combining world models with reinforcement learning turns a small open model into a strong visual agent: a 3B-parameter VLM trained with VAGEN reaches an average score of <strong>0.82</strong> across five visual agent benchmarks (Sokoban, FrozenLake, Navigation, PrimitiveSkill manipulation, and SVG generation), a <strong>3&times; improvement</strong> over its untrained counterpart (0.21), outperforming proprietary reasoning models such as <strong>GPT-5 (0.75)</strong>, <strong>Gemini 2.5 Pro (0.67)</strong>, and <strong>Claude 4.5 (0.62)</strong>.
-        </p>
-        <p style="margin-bottom:1.25rem;">
-          Unlike RL frameworks designed for text-only LLM agents (such as RAGEN) or single-turn visual reasoning (such as VLM-R1), VAGEN targets RL training of VLM agents in multi-turn, partially observable environments (POMDPs), where world modeling, not scale, is what closes the gap. VAGEN was accepted to <strong>NeurIPS 2025</strong>.
-        </p>
-        <p>
-          For world model reasoning in spatial view planning, see our related project <a href="https://viewagent.github.io/" style="color:#16a34a;font-weight:600;">ViewAgent</a> (<em>Planning with the Views</em>): where VAGEN rewards a VLM agent's internal world model through RL, ViewAgent distills an external, empirical world model of view transitions, built from the agent's own exploration, back into the agent.
-        </p>
-      </div>
-    </div>
-  </section>
-  <Algorithm />
-  <!-- <ChartsSection /> -->
-  <section id="results" class="content-section alt-background">
-    <div class="section-container">
-      <h2 class="section-title">Results</h2>
-      <div class="main-table" style="text-align:center; margin-bottom:2.5rem;">
-        <img src="figures/form.png" alt="Main results table: VAGEN-Full, a 3B VLM agent trained with world model reasoning RL, scores 0.82 across five visual agent tasks, outperforming GPT-5, Gemini 2.5 Pro, and Claude 4.5" loading="lazy" style="width:100%;max-width:1100px;border-radius:12px;box-shadow:0 4px 16px rgba(34,197,94,0.12);" />
-        <p class="table-caption" style="margin-top:1rem;font-size:1.1rem;">Explicitly visual states reasoning is crucial for VLM agents.</p>
-      </div>
-      <div class="ablation-section" style="margin-top:3rem;text-align:center;">
-        <img src="figures/ablation_comparision_1.png" alt="Ablation study of VAGEN: WorldModeling Reward and Bi-Level GAE each improve multi-turn VLM agent RL training; combining both is most robust" loading="lazy" style="width:100%;max-width:900px;border-radius:12px;box-shadow:0 4px 16px rgba(34,197,94,0.12);" />
-        <ul style="margin:2rem auto 0 auto;max-width:800px;text-align:left;font-size:1.08rem;">
-          <li><b>Bi-Level GAE alone</b> brings notable but unstable improvements, being sensitive to reward sparsity and less stable in sparse environments.</li>
-          <li><b>The WorldModeling Reward alone</b> consistently boosts performance by providing essential visual learning signals, but is limited by coarse credit assignment.</li>
-          <li><b>VAGEN-Full</b> is the most robust and achieves strong, stable results across all tasks.</li>
-        </ul>
-      </div>
-    </div>
-  </section>
-  <Cases />
-  <FindingsSection />
-  <!-- <TrajectoryViewer /> -->
-  <AuthorsCitation />
+  <div class="wrap page">
+    <main>
+      <section class="block" id="demo">
+        <div class="head">
+          <h2>Watch it reason, turn by turn</h2>
+          <p class="lede">At every turn the agent describes what it sees, decides, and predicts what happens next. Compare the model before and after we reward that reasoning.</p>
+        </div>
+        <Replay />
+      </section>
+
+      <section class="block" id="overview">
+        <div class="head">
+          <h2>What is VAGEN?</h2>
+          <p class="lede"><strong>VAGEN</strong> is a <strong>reinforcement learning (RL) framework that trains multi-turn VLM agents</strong> (vision-language model agents) to build an <strong>internal world model</strong> through explicit visual state reasoning. Instead of rewarding only task success, VAGEN reinforces the agent's world model reasoning itself.</p>
+        </div>
+        <div class="two">
+          <div class="card est"><h3>StateEstimation</h3><p class="q">What is the current state?</p><p>The agent estimates the current visual state inside its chain of thought.</p></div>
+          <div class="card tra"><h3>TransitionModeling</h3><p class="q">What comes next?</p><p>The agent predicts the next state before it acts.</p></div>
+        </div>
+        <div class="gap"><Clip name="3" label="VAGEN framework walkthrough: reinforcement learning with world model reasoning for multi-turn VLM agents" /></div>
+        <div class="text after">
+          <p>Combining world models with reinforcement learning turns a small open model into a strong visual agent: a 3B-parameter VLM trained with VAGEN reaches an average score of <strong>0.82</strong> across five visual agent benchmarks (Sokoban, FrozenLake, Navigation, PrimitiveSkill manipulation, and SVG generation), a <strong>3&times; improvement</strong> over its untrained counterpart (0.21), outperforming proprietary reasoning models such as <strong>GPT-5 (0.75)</strong>, <strong>Gemini 2.5 Pro (0.67)</strong>, and <strong>Claude 4.5 (0.62)</strong>.</p>
+          <p>Unlike RL frameworks designed for text-only LLM agents (such as RAGEN) or single-turn visual reasoning (such as VLM-R1), VAGEN targets RL training of VLM agents in multi-turn, partially observable environments (POMDPs), where world modeling, not scale, is what closes the gap.</p>
+          <p>For world model reasoning in spatial view planning, see our related project <a href="https://viewagent.github.io/">ViewAgent</a>: where VAGEN rewards a VLM agent's internal world model through RL, ViewAgent distills an external, empirical world model of view transitions, built from the agent's own exploration, back into the agent.</p>
+        </div>
+      </section>
+
+      <section class="block" id="tasks">
+        <div class="head">
+          <h2>Five visual tasks</h2>
+          <p class="lede">Puzzles, homes, a robot arm and drawing code. In all of them the agent works from images.</p>
+        </div>
+        <div class="tasks">
+          {tasks.map((t) => (
+            <figure class="card">
+              <div><img src={`figures/${t.a}.gif`} alt={t.alt ? `${t.alt}, case 1` : 'SVG code generated by the VAGEN-trained VLM agent to reconstruct a target image'} width="256" height="256" loading="lazy" />
+              <img src={`figures/${t.b}.gif`} alt={t.alt ? `${t.alt}, case 2` : 'Target SVG image for the VAGEN SVG reconstruction task'} width="256" height="256" loading="lazy" /></div>
+              <figcaption>{t.name}</figcaption>
+            </figure>
+          ))}
+        </div>
+        <p class="note">For SVG, the first image is the model's drawing and the second is the target. PrimitiveSkill runs in ManiSkill.</p>
+      </section>
+
+      <section class="block" id="method">
+        <div class="head">
+          <h2>An image is not the whole state</h2>
+          <p class="lede">We frame multi-turn VLM agentic tasks as a Partially Observable Markov Decision Process (POMDP), represented by the tuple <Tex t={String.raw`(S, O, \phi, A, p, r, \gamma)`} />.</p>
+        </div>
+        <Clip name="4-8" label="Animated overview of the VAGEN POMDP setup for VLM agent RL training" />
+        <div class="text after">
+          <p>Each observation <Tex t={String.raw`o_t \in O`} /> is a partial view of the environment state <Tex t={String.raw`s_t \in S`} />, given by the observation function <Tex t={String.raw`o_t = \phi(s_t)`} />. The agent's objective is to learn a policy <Tex t={String.raw`\pi_\theta`} /> that maximizes the expected cumulative discounted return:</p>
+          <Tex block t={String.raw`\max_\theta \; \mathbb{E}_{\pi_\theta, p} \left[ \sum_{t=1}^{T} \gamma^{t-1} r_t \right]`} />
+          <p>In our setting, the policy <Tex t={String.raw`\pi_\theta`} /> is <strong>parameterized by a VLM</strong> that takes in <strong>visual images with their prompts as observations</strong>, and outputs <strong>language token sequences as actions</strong>.</p>
+        </div>
+
+        <h3 class="sub">Five ways to reason about what you see</h3>
+        <p class="lede">Each trajectory begins with an initial observation <Tex t={String.raw`o_0`} />. At each turn the agent generates <Tex t={String.raw`a_t = \langle z_t, \bar{a}_t \rangle`} />, where <Tex t={String.raw`z_t`} /> are reasoning tokens and <Tex t={String.raw`\bar{a}_t`} /> is the executable action. We train with five formats for <Tex t={String.raw`z_t`} />.</p>
+        <div class="card gap strat">
+          <div class="row h"><span>Strategy</span><span>What the agent writes</span><span>Learns</span><span>Overall</span></div>
+          {strategies.map((s) => (
+            <div class:list={['row', s.name === 'WorldModeling' && 'best']}>
+              <span><b>{s.name}</b><small>{s.what}</small></span>
+              <code>{s.fmt.split(/(<\/?(?:observation|prediction)>)/).map((p) => p.includes('observation') ? <span class="to">{p}</span> : p.includes('prediction') ? <span class="tp">{p}</span> : p)}</code>
+              <span><Tex t={s.learn} /></span>
+              <span class="n">{s.score}</span>
+            </div>
+          ))}
+        </div>
+        <p class="note">Overall is the average score across the five tasks for Qwen2.5-VL-3B, from Table 2 of the paper. WorldModeling is also called VAGEN-Base.</p>
+        <div class="gap"><Clip name="9-19" label="Animation from MDP to POMDP and internal world modeling for multi-turn reinforcement learning of VLM agents in VAGEN" /></div>
+
+        <h3 class="sub">Learn only from the agent's own tokens</h3>
+        <p class="lede">We use a modified form of Generalized Advantage Estimation (GAE) that masks out tokens generated by the environment, in both advantage estimation and loss computation. Only relevant tokens contribute to the learning signal.</p>
+        <div class="card gap">
+          <h3>Policy update with PPO</h3>
+          <Tex block t={String.raw`J^{\text{PPO}}(\theta) = \frac{1}{\sum_i M_i^{\text{loss}}} \sum_i M_i^{\text{loss}} \cdot \min \left( r_i(\theta) A_i^{\text{GAE}},\ \text{clip}(r_i(\theta), 1 - \varepsilon, 1 + \varepsilon) A_i^{\text{GAE}} \right)`} />
+          <Tex block t={String.raw`J^{\text{Critic}}(\phi) = \frac{1}{\sum_i M_i^{\text{loss}}} \sum_i M_i^{\text{loss}} \cdot \left( V_\phi(s_i) - \hat{R}_i \right)^2`} />
+          <p class="text">Here <Tex t={String.raw`M_i^{\text{loss}}`} /> masks non-action tokens. The trajectory collection, advantage estimation, and policy update iterate until convergence.</p>
+        </div>
+        <details><summary>Show the masked GAE code</summary><pre tabindex="0"><code>{maskedGae}</code></pre></details>
+
+        <h3 class="sub">Boost 1: WorldModeling Reward</h3>
+        <p class="lede">We use LLM-as-Judge to reward the agent when its predicted or observed visual state matches the ground truth.</p>
+        <div class="gap"><Clip name="20-26" label="WorldModeling Reward pipeline: LLM-as-Judge scores the agent's world model predictions" /></div>
+
+        <h3 class="sub">Boost 2: Bi-Level GAE</h3>
+        <p class="lede">Trajectory-level feedback alone is coarse. Bi-Level GAE delivers fine-grained turn-level reward signals: it assigns rewards at the end of each action and uses two discount factors, one for tokens within a turn and one for transitions across turns.</p>
+        <div class="gap"><GaeDiagram /></div>
+        <details><summary>Show the Bi-Level GAE code</summary><pre tabindex="0"><code>{biLevelGae}</code></pre></details>
+      </section>
+
+      <section class="block" id="results">
+        <div class="head">
+          <h2>From 0.21 to 0.82 with the same 3B model</h2>
+          <p class="lede">Explicit visual state reasoning is crucial for VLM agents. Pick a task to see where each model stands.</p>
+        </div>
+        <Results />
+
+        <h3 class="sub">The two boosts are most stable together</h3>
+        <div class="card gap"><div class="fit" tabindex="0" role="group" aria-label="Training curves"><img src="figures/ablation.webp" width="2212" height="648" loading="lazy" alt="Ablation study of VAGEN: WorldModeling Reward and Bi-Level GAE each improve multi-turn VLM agent RL training; combining both is most robust" /></div></div>
+        <div class="three gap">
+          <div class="card"><h3>Bi-Level GAE alone</h3><p>Brings notable but unstable improvements, being sensitive to reward sparsity and less stable in sparse environments.</p></div>
+          <div class="card"><h3>WorldModeling Reward alone</h3><p>Consistently boosts performance by providing essential visual learning signals, but is limited by coarse credit assignment.</p></div>
+          <div class="card"><h3>VAGEN-Full</h3><p>Is the most robust and achieves strong, stable results across all tasks.</p></div>
+        </div>
+      </section>
+
+      <section class="block" id="findings">
+        <div class="head"><h2>What we found</h2></div>
+        <div class="card find">
+          <h3>Explicit visual state reasoning is crucial for multi-turn VLM agents</h3>
+          <div class="text"><p>Vanilla VLMs struggle with multi-turn agentic tasks requiring visual state understanding. Integrating explicit visual state reasoning steps, specifically <strong>StateEstimation</strong> and <strong>TransitionModeling</strong>, into the VLM's thinking process during RL training significantly enhances task performance. The combined WorldModeling strategy, in particular, demonstrates strong and stable performance, enabling a trained open-source VLM to outperform its un-trained counterpart and even surpass benchmarked proprietary models.</p></div>
+        </div>
+        <div class="card find">
+          <h3>The best visual state representation depends on the task</h3>
+          <div class="text"><ul>
+            <li><strong>Natural language</strong> performs consistently well, especially when structured information must be inferred from raw visual input.</li>
+            <li><strong>Structured formats</strong> excel in manipulation-heavy tasks (e.g., PrimitiveSkill) where object-centric state abstractions are readily available.</li>
+            <li><strong>Symbolic representations</strong> proved less effective due to the model's limited prior interpretability from visual input.</li>
+          </ul></div>
+        </div>
+        <div class="card find">
+          <h3>Targeted rewards and Bi&#8209;Level GAE improve both reasoning and success</h3>
+          <div class="text"><ul>
+            <li><strong>Turn-level WorldModeling Reward:</strong> an LLM-as-a-Judge assesses the accuracy of the VLM's explicit state descriptions and predictions, effectively supervising reasoning.</li>
+            <li><strong>Bi-Level General Advantage Estimation (GAE)</strong> estimates advantages at both turn and token levels, providing finer-grained reward signals and improving credit assignment.</li>
+          </ul>
+          <p>This approach consistently outperforms Base RL, leading to improved reasoning quality, higher task success rates, and better generalization.</p></div>
+        </div>
+        <div class="card find">
+          <h3>Reasoning patterns emerge, and so do new problems</h3>
+          <div class="text"><ul>
+            <li><strong>Reasoning stability varies by task.</strong> While reasoning in tasks like Navigation and PrimitiveSkill (and often Sokoban) appears relatively normal and beneficial with explicit rewards, tasks like FrozenLake show more erratic reasoning patterns, potentially correlating with its lower performance and the difficulty of its visual state reasoning.</li>
+            <li><strong>Potential for reward hacking.</strong> Instances were observed, particularly with certain reward configurations. Agents might learn to generate reasoning-like text that satisfies the reward mechanism without genuinely reflecting deep understanding or accurate future prediction.</li>
+            <li><strong>Bi-Level GAE is a double-edged sword.</strong> While it can improve credit assignment, its interaction with WorldModeling Rewards might sometimes allow for more "divergent" or less grounded thinking if the reasoning reward itself can be easily hacked.</li>
+            <li><strong>Phrasing converges.</strong> Agents across different environments tend to converge towards a more uniform, templated sentence structure over prolonged training, primarily varying only the directional or specific action tokens.</li>
+            <li><strong>Rule-based filtering may help.</strong> For simpler forms of reward hacking where reasoning outputs fail basic semantic checks, simple rule-based filtering before reward assignment could be a pragmatic interim solution.</li>
+          </ul>
+          <p>While explicit reasoning and rewards are beneficial, the design of these rewards must be robust against exploitation, and continuous monitoring of reasoning quality is essential.</p></div>
+        </div>
+      </section>
+
+      <section class="block" id="resources">
+        <div class="head"><h2>Code, logs and further reading</h2></div>
+        <div class="two">
+          <div class="card links"><h3>Run it yourself</h3><p><a href="https://github.com/mll-lab-nu/VAGEN">Code</a><a href="https://vagen.readthedocs.io/en/latest">Documentation</a><a href="https://api.wandb.ai/links/vagen-V/nlb40e7l">Experiment log</a></p></div>
+          <div class="card links"><h3>Read more</h3><p><a href="https://arxiv.org/abs/2510.16907">Paper</a><a href="https://mll-lab.notion.site/vagen">Blog (March)</a><a href="http://cute-lodge-f4c.notion.site/Reinforcing-World-Model-Reasoning-in-Vision-Language-Agents-292de13afb6e8039bb8ec9d3b7101416">Blog (Oct)</a></p></div>
+          <div class="card links"><h3>Featured in</h3><p><a href="https://ai.stanford.edu/blog/vagen/">Stanford AI Blog</a><a href="https://www.mittrchina.com/news/detail/15395">MIT Tech Review</a></p></div>
+          <div class="card links"><h3>More research</h3><p>{related.map(([n, u]) => <a href={u}>{n}</a>)}</p></div>
+        </div>
+      </section>
+
+      <section class="block" id="cite">
+        <div class="head cite"><h2>Cite this paper</h2><button class="btn" id="copy">Copy BibTeX</button></div>
+        <pre id="bib" tabindex="0">{bib}</pre>
+      </section>
+    </main>
+    <nav class="toc" aria-label="On this page"><p>On this page</p>{toc.map(([h, n]) => <a href={h}>{n}</a>)}</nav>
+  </div>
 </Layout>
 
 <script>
-  import { initTrajectoryViewer } from '../scripts/trajectoryViewer';
-  import { initCitationCopy } from '../scripts/citation';
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const seen = new IntersectionObserver((es) => es.forEach((e) => {
+    const v = e.target as HTMLVideoElement;
+    if (e.isIntersecting) v.play().catch(() => {}); else v.pause();
+  }), { threshold: .35 });
+  if (!still) document.querySelectorAll('video[data-clip]').forEach((v) => seen.observe(v));
 
-  document.addEventListener('DOMContentLoaded', () => {
-    // Initialize citation copy functionality
-    initCitationCopy();
-    
-    // Initialize trajectory viewer
-    initTrajectoryViewer();
+  const links = [...document.querySelectorAll<HTMLAnchorElement>('.toc a')];
+  const parts = links.map((a) => document.querySelector<HTMLElement>(a.hash)!);
+  const mark = () => {
+    const end = innerHeight + scrollY > document.body.scrollHeight - 4;
+    const i = end ? parts.length - 1 : parts.findLastIndex((p) => p.getBoundingClientRect().top < innerHeight * .35);
+    links.forEach((a, k) => a.toggleAttribute('aria-current', k === i));
+  };
+  addEventListener('scroll', mark, { passive: true });
+  mark();
 
-    // Text animation for hero section
-    const animateTitle = () => {
-      const titleElement = document.getElementById('animated-title');
-      const subtitleElement = document.getElementById('animated-subtitle');
-      
-      if (titleElement && subtitleElement) {
-        // Split title text into individual characters for animation
-        const titleText = titleElement.innerText;
-        titleElement.innerHTML = '';
-        
-        for (let i = 0; i < titleText.length; i++) {
-          const charSpan = document.createElement('span');
-          charSpan.className = 'reveal-char';
-          charSpan.style.animationDelay = `${i * 0.1}s`;
-          
-          // Special handling for spaces to ensure they display correctly
-          if (titleText[i] === ' ') {
-            charSpan.innerHTML = '&nbsp;';
-          } else {
-            charSpan.innerText = titleText[i];
-          }
-          
-          titleElement.appendChild(charSpan);
-        }
-        
-        // Split subtitle text into individual characters for animation
-        const subtitleText = subtitleElement.innerText;
-        subtitleElement.innerHTML = '';
-        
-        for (let i = 0; i < subtitleText.length; i++) {
-          const charSpan = document.createElement('span');
-          charSpan.className = 'reveal-char-subtitle';
-          charSpan.style.animationDelay = `${i * 0.05 + 0.5}s`; // Start after title animation
-          
-          // Special handling for spaces to ensure they display correctly
-          if (subtitleText[i] === ' ') {
-            charSpan.innerHTML = '&nbsp;';
-          } else {
-            charSpan.innerText = subtitleText[i];
-          }
-          
-          subtitleElement.appendChild(charSpan);
-        }
-      }
-    };
-    
-    // Run animation
-    animateTitle();
-  });
+  const copy = document.getElementById('copy')!, bib = document.getElementById('bib')!;
+  copy.onclick = async () => {
+    try { await navigator.clipboard.writeText(bib.textContent!); copy.textContent = 'Copied'; }
+    catch { getSelection()!.selectAllChildren(bib); copy.textContent = 'Selected, press Ctrl+C'; }
+    setTimeout(() => (copy.textContent = 'Copy BibTeX'), 2500);
+  };
 </script>
+
+<style>
+  .after { margin-top: 24px; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; } .three { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+  .two .card, .three .card, .tasks .card { margin: 0; }
+  .two p, .three p { margin-top: 6px; font-size: .95rem; color: var(--slate); }
+  .est { border-color: var(--green-mid); } .est h3 { color: var(--green); } .tra { border-color: var(--amber-mid); } .tra h3 { color: var(--amber); }
+  .two .q { font-family: var(--display); font-weight: 650; font-size: 1.3rem; letter-spacing: -.02em; color: var(--ink); }
+  .tasks { display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px; }
+  .tasks .card { padding: 10px; } .tasks .card > div { display: grid; gap: 8px; }
+  .tasks img { width: 100%; height: auto; aspect-ratio: 1; border-radius: 8px; box-shadow: 0 0 0 1px var(--line); }
+  .tasks figcaption { font-family: var(--display); font-weight: 680; letter-spacing: -.015em; padding: 10px 4px 2px; }
+  .strat { padding-block: 8px; }
+  .row { display: grid; grid-template-columns: 200px minmax(0, 1fr) 150px 60px; gap: 20px; align-items: center; padding: 12px 0; border-top: 1px solid var(--line); }
+  .row.h { border: 0; font-size: .86rem; font-weight: 560; color: var(--slate); padding: 8px 0; }
+  .row small { display: block; color: var(--slate); font-size: .84rem; line-height: 1.4; }
+  .row b { font-weight: 640; } .row code { background: none; padding: 0; font-size: .82rem; line-height: 1.6; overflow-wrap: anywhere; }
+  .to { color: var(--green); font-weight: 600; } .tp { color: var(--amber); font-weight: 600; }
+  .n, .h span:last-child { text-align: right; font-variant-numeric: tabular-nums; } .best .n { color: var(--green); font-weight: 700; }
+  .fit { overflow-x: auto; } .fit img { min-width: 720px; width: 100%; height: auto; }
+  .find { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2.1fr); gap: 12px 36px; }
+  .find ul { padding-left: 18px; } .find li + li { margin-top: 8px; } .find .text { font-size: .96rem; }
+  .links p { display: flex; flex-wrap: wrap; gap: 4px 20px; }
+  .cite { display: flex; justify-content: space-between; align-items: center; gap: 16px; } #bib { white-space: pre-wrap; overflow-wrap: anywhere; }
+  .toc { position: sticky; top: 92px; margin-top: clamp(60px, 7vw, 92px); font-size: .9rem; display: grid; gap: 2px; }
+  .toc p { font-weight: 600; color: var(--slate); padding: 4px 10px; } .toc a { color: var(--ink); padding: 5px 10px; border-radius: 6px; }
+  .toc a:hover { background: var(--panel); text-decoration: none; } .toc a[aria-current] { background: var(--green-wash); color: var(--green); font-weight: 600; }
+  @media (max-width: 1180px) { .toc { display: none; } }
+  @media (max-width: 860px) {
+    .find, .three { grid-template-columns: 1fr; } .tasks { grid-template-columns: 1fr 1fr; } .tasks .card > div { grid-template-columns: 1fr 1fr; }
+    .row { grid-template-columns: minmax(0, 1fr) auto; gap: 6px 16px; } .row.h { display: none; } .row code { grid-column: 1 / 3; grid-row: 2; } .row > span:nth-child(3) { grid-row: 3; } .row .n { grid-row: 1; grid-column: 2; }
+  }
+  @media (max-width: 600px) { .two, .tasks { grid-template-columns: 1fr; } }
+</style>

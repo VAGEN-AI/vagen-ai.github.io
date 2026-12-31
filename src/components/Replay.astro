@@ -1,0 +1,116 @@
+---
+import { cases } from '../data/cases';
+const first = cases[0].full;
+---
+<div class="card stage" id="replay">
+  <div class="screen">
+    <img id="rp-frame" src={`cases/${cases[0].id}-full-0.webp`} width="486" height="486" alt="What the agent sees at the start of the episode" />
+    <span class="tag">What the agent sees</span>
+  </div>
+  <div class="side">
+    <div class="picks">
+      <div class="seg" role="group" aria-label="Task">{cases.map((c, i) => <button data-case={i} aria-pressed={String(i === 0)}>{c.name}</button>)}</div>
+      <div class="seg" role="group" aria-label="Model"><button data-model="base" aria-pressed="false">VAGEN-Base</button><button data-model="full" aria-pressed="true">VAGEN-Full</button></div>
+    </div>
+    <div class="say">
+      <p class="turn" id="rp-turn">Turn 1</p>
+      <dl id="rp-text">
+        <div class="o"><dt>Observation</dt><dd>{first.turns[0].o}</dd></div>
+        <div class="r"><dt>Reasoning</dt><dd>{first.turns[0].r}</dd></div>
+        <div class="p"><dt>Prediction</dt><dd>{first.turns[0].p}</dd></div>
+        <div class="x"><dt>Action</dt><dd>{first.turns[0].a}</dd></div>
+      </dl>
+      <p class="end" id="rp-end" hidden></p>
+    </div>
+    <div class="controls">
+      <button class="play" id="rp-play" aria-label="Play">
+        <svg class="i-play" viewBox="0 0 16 16" width="16" height="16"><path d="M4 2l10 6-10 6z"/></svg>
+        <svg class="i-pause" viewBox="0 0 16 16" width="16" height="16"><path d="M4 2h3v12H4zM9 2h3v12H9z"/></svg>
+      </button>
+      <div class="ticks" id="rp-ticks"></div>
+    </div>
+  </div>
+</div>
+<p class="note">Recorded episodes from Figure 5 of the paper, with the model's own words. The two models play different episodes of each task. VAGEN-Base reasons in the same format as VAGEN-Full, but trains without the WorldModeling Reward and Bi-Level GAE.</p>
+
+<script>
+  import { cases } from '../data/cases';
+  const $ = (id: string) => document.getElementById(id)!;
+  const root = $('replay'), img = $('rp-frame') as HTMLImageElement, ticks = $('rp-ticks'), play = $('rp-play');
+  const dds = [...$('rp-text').querySelectorAll('dd')];
+  let c = 0, model: 'base' | 'full' = 'full', t = 0, timer = 0, on = false, touched = false;
+  const ep = () => cases[c][model];
+  const src = (i: number) => `cases/${cases[c].id}-${model}-${i}.webp`;
+
+  function draw() {
+    const e = ep(), turn = e.turns[t], last = !turn;
+    img.src = src(t);
+    img.alt = last ? `Final frame. ${e.end}` : `What the agent sees at turn ${t + 1}`;
+    root.classList.toggle('solved', last && e.solved);
+    $('rp-turn').textContent = last ? 'Result' : `Turn ${t + 1}`;
+    $('rp-text').hidden = last;
+    $('rp-end').hidden = !last;
+    $('rp-end').textContent = `${e.solved ? 'Solved.' : 'Not solved.'} ${e.end}`;
+    if (turn) [turn.o, turn.r, turn.p, turn.a].forEach((s, i) => (dds[i].textContent = s));
+    [...ticks.children].forEach((b, i) => { b.classList.toggle('past', i <= t); b.setAttribute('aria-current', String(i === t)); });
+  }
+  function start() {
+    t = 0;
+    ticks.replaceChildren(...Array.from({ length: ep().frames }, (_, i) => {
+      new Image().src = src(i);
+      const b = document.createElement('button');
+      b.setAttribute('aria-label', i < ep().turns.length ? `Turn ${i + 1}` : 'Result');
+      b.onclick = () => { touched = true; run(false); t = i; draw(); };
+      return b;
+    }));
+    draw();
+    run(on);
+  }
+  function run(v: boolean) {
+    on = v;
+    clearInterval(timer);
+    play.classList.toggle('on', on);
+    play.setAttribute('aria-label', on ? 'Pause' : 'Play');
+    if (on) timer = window.setInterval(() => { t = (t + 1) % ep().frames; draw(); }, 4500);
+  }
+  root.querySelectorAll<HTMLButtonElement>('.seg button').forEach((b) => (b.onclick = () => {
+    if (b.dataset.case) c = +b.dataset.case; else model = b.dataset.model as 'base' | 'full';
+    b.parentElement!.querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+    start();
+  }));
+  play.onclick = () => { touched = true; run(!on); };
+  start();
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches)
+    new IntersectionObserver(([e]) => { if (!touched) run(e.isIntersecting); }, { threshold: .4 }).observe(root);
+</script>
+<style>
+  .stage { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr); gap: 28px; }
+  .screen { position: relative; align-self: start; border-radius: 10px; overflow: hidden; }
+  .screen img { width: 100%; height: auto; aspect-ratio: 1; }
+  .screen::after { content: ""; position: absolute; inset: 0; border: 3px solid var(--line-2); border-radius: 10px; transition: border-color .35s; }
+  .solved .screen::after { border-color: var(--green-mid); }
+  .tag { position: absolute; left: 12px; top: 12px; font-size: .78rem; font-weight: 560; padding: 3px 10px; background: #fffffff0; border-radius: 99px; }
+  .side { display: flex; flex-direction: column; gap: 18px; }
+  .picks { display: flex; flex-wrap: wrap; gap: 10px; }
+  .say { min-height: 330px; }
+  .turn { font-family: var(--display); font-weight: 700; font-size: 1.22rem; letter-spacing: -.02em; margin-bottom: 10px; }
+  dl { display: grid; gap: 8px; font-size: .92rem; line-height: 1.5; }
+  dl[hidden] { display: none; }
+  dl > div { border-left: 3px solid var(--line-2); padding: 1px 0 1px 12px; }
+  dt { font-size: .8rem; font-weight: 620; color: var(--slate); }
+  dl > .o { border-color: var(--green-mid); } .o dt { color: var(--green); }
+  dl > .p { border-color: var(--amber-mid); } .p dt { color: var(--amber); }
+  .x dd { font-family: var(--mono); font-size: .85rem; overflow-wrap: anywhere; }
+  .end { font-size: 1.06rem; padding: 12px 16px; border: 1px solid var(--line-2); border-radius: 10px; }
+  .solved .end { background: var(--green-wash); border-color: var(--green-mid); }
+  .controls { display: flex; gap: 12px; align-items: center; margin-top: auto; }
+  .play { flex: none; width: 42px; height: 42px; border-radius: 50%; background: var(--ink); color: #fff; display: grid; place-items: center; }
+  .play svg { fill: currentColor; }
+  .i-pause, .on .i-play { display: none; } .on .i-pause { display: block; }
+  .ticks { display: flex; gap: 4px; flex: 1; }
+  .ticks :global(button) { flex: 1; height: 36px; position: relative; }
+  .ticks :global(button::before) { content: ""; position: absolute; inset: 15px 0; border-radius: 3px; background: var(--panel); box-shadow: inset 0 0 0 1px var(--line); }
+  .ticks :global(button.past::before) { background: var(--green-mid); box-shadow: none; }
+  @media (max-width: 900px) { .stage { grid-template-columns: minmax(0, 1fr); } .screen { width: 100%; max-width: 440px; } }
+  @media (max-width: 480px) { .say { min-height: 430px; } .stage { padding: 14px; } }
+</style>
