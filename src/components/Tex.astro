@@ -1,0 +1,6 @@
+---
+// Math, rendered at build time.
+import katex from 'katex';
+const { t, block = false } = Astro.props;
+---
+<Fragment set:html={katex.renderToString(t, { displayMode: block })} />

@@ -1,8 +1,6 @@
 ---
-// src/layouts/Layout.astro
-// We might import a global CSS file later if needed
-import '../styles/global.css';
-import Header from '../components/Header.astro'; // Import the Header component we will create
+import '../styles/site.css';
+import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 
 const { title } = Astro.props;
@@ -240,7 +238,9 @@ const jsonLd = {
 <html lang="en">
     <head>
         <meta charset="UTF-8" />
-        <meta name="viewport" content="width=device-width" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <link rel="preload" href="/fonts/bricolage-grotesque.woff2" as="font" type="font/woff2" crossorigin />
+        <link rel="preload" href="/fonts/inter.woff2" as="font" type="font/woff2" crossorigin />
         <link rel="icon" type="image/png" href="logo/vagen.png" />
         <meta name="generator" content={Astro.generator} />
         <title>{title}</title>
@@ -282,42 +282,11 @@ const jsonLd = {
         {/* Structured data */}
         <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
 
-        {/* We can link fonts or global styles here if necessary */}
-        <link rel="preconnect" href="https://fonts.googleapis.com">
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-        <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
-
     </head>
     <body>
-        <Header /> {/* Add the Header component here */}
-        <main>
-            <slot /> {/* Page content from index.astro goes here */}
-        </main>
+        <Header />
+        <slot />
         <Footer />
     </body>
 </html>
 
-<style is:global>
-	:root {
-		--header-height: 60px;
-		--page-max-width: 1100px;
-		--text-light: #555;
-	}
-	* {
-		box-sizing: border-box;
-		margin: 0;
-		padding: 0;
-	}
-	html {
-		font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-		color: #252525;
-		scroll-behavior: smooth;
-	}
-	body {
-		min-height: 100vh;
-		overflow-x: hidden;
-	}
-	main {
-		padding-top: var(--header-height);
-	}
-</style>

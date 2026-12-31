@@ -1,0 +1,9 @@
+---
+// A paper animation. It plays only while it is on screen (script in index.astro).
+const { name, label } = Astro.props;
+---
+<div class="clip">
+  <video data-clip muted loop playsinline controls preload="none" width="1280" height="720" poster={`videos/VAGEN-${name}-poster.jpg`} aria-label={label}>
+    <source src={`videos/VAGEN-${name}.mp4`} type="video/mp4" />
+  </video>
+</div>
